@@ -38,7 +38,8 @@ void main() {
       expect(() => gradeFor(-1), throwsRangeError);
       expect(() => gradeFor(100.5), throwsRangeError);
     });
-  }, skip: 'TODO(Step 1): remove this skip when gradeFor() is written');
+    // ลบ skip ของกลุ่ม gradeFor (Step 1) ออกเพื่อให้ unit test ของ gradeFor ทำงานจริง
+  });
 
   group('Student and average (Step 2)', () {
     test('displayName is the nickname when there is one', () {
@@ -59,5 +60,6 @@ void main() {
       expect(average([a, b]), 75);
       expect(average([]), 0);
     });
-  }, skip: 'TODO(Step 2): remove this skip when Student and average() are written');
+    // ลบ skip ของกลุ่ม Student and average (Step 2) ออกเพื่อให้ unit test ทำงานจริง
+  });
 }
