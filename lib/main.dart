@@ -47,9 +47,49 @@ class GradePage extends StatelessWidget {
     //   box.maxWidth > breakpoint → Row of Expanded(child: card),
     //   otherwise Column of cards. Then delete the `skip:` in
     //   test/grade_page_test.dart.
+
+    // เปลี่ยนใหม่ (Step 3): คำนวณคะแนนเฉลี่ยของรายการนักเรียนก่อนสร้าง widget
+    final avg = average(items);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Lab L2 · [ID]')),
-      body: const Center(child: Text('TODO: Steps 3–5')),
+      // เปลี่ยนจาก 'Lab L2 · [ID]': ใส่รหัสนักศึกษาจริงลงในหัวข้อ AppBar
+      appBar: AppBar(title: const Text('Lab L2 · ใส่รหัสนักศึกษา')),
+      // เปลี่ยนจาก Center('TODO: Steps 3–5'): ใส่ Padding 16 รอบเนื้อหาหลัก
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // เพิ่มใหม่ (Step 3): แสดงค่าเฉลี่ยทศนิยม 1 ตำแหน่ง และเกรดที่ได้จากค่าเฉลี่ยนั้น
+            Text('Average: ${avg.toStringAsFixed(1)} · ${gradeFor(avg)}'),
+            const SizedBox(height: 16),
+            // เพิ่มใหม่ (Step 5): ใช้ Expanded เพื่อจำกัดความสูงที่เหลือให้ LayoutBuilder
+            // และใช้ LayoutBuilder อ่านความกว้างจริงของพื้นที่ (box.maxWidth) เพื่อสลับ Row/Column
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // สร้างลิสต์การ์ดจาก items ทั้งหมด (แทนการวาง ResultCard ตรง ๆ ในขั้นที่ 3)
+                  final cards = [
+                    for (final s in items) ResultCard(student: s),
+                  ];
+                  // ถ้าพื้นที่กว้างกว่า breakpoint (600) ให้จัดเรียงเป็นแนวนอน (Row)
+                  // และห่อแต่ละการ์ดด้วย Expanded เพื่อแบ่งความกว้างให้พอดีหน้าจอ
+                  if (box.maxWidth > breakpoint) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final c in cards) Expanded(child: c),
+                      ],
+                    );
+                  }
+                  // ถ้าพื้นที่แคบกว่าหรือเท่ากับ breakpoint ให้เรียงลงมาในแนวตั้ง (Column)
+                  return Column(children: cards);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -69,6 +109,33 @@ class ResultCard extends StatelessWidget {
     //     Text(student.displayName), Text('Score: ${student.score.toStringAsFixed(1)}')
     // Try it once WITHOUT Expanded on the long name: you will see the
     // yellow-black overflow stripes. Then put Expanded back.
-    return Card(child: Text(student.name)); // placeholder
+
+    // เปลี่ยนจาก Card(child: Text(student.name)): จัด layout การ์ดเป็น Card > Padding(16) > Row
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            // เพิ่มใหม่: วงกลมแสดงเกรดของนักเรียนแต่ละคน
+            CircleAvatar(child: Text(student.grade)),
+            // เพิ่มใหม่: เว้นระยะห่างแนวนอน 16px ระหว่างวงกลมเกรดกับข้อความ
+            const SizedBox(width: 16),
+            // เพิ่มใหม่: ห่อ Column ด้วย Expanded เพื่อให้ข้อความชื่อยาวรู้ขอบเขตความกว้างที่เหลือ
+            // และยอมให้ขึ้นบรรทัดใหม่ได้โดยไม่เกิดแถบเหลืองดำ overflow ใน Row
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ใช้ displayName (nickname ถ้ามี หรือ name ถ้า nickname เป็น null)
+                  Text(student.displayName),
+                  // แสดงคะแนนทศนิยม 1 ตำแหน่ง
+                  Text('Score: ${student.score.toStringAsFixed(1)}'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
