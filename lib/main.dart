@@ -53,7 +53,7 @@ class GradePage extends StatelessWidget {
 
     return Scaffold(
       // เปลี่ยนจาก 'Lab L2 · [ID]': ใส่รหัสนักศึกษาจริงลงในหัวข้อ AppBar
-      appBar: AppBar(title: const Text('Lab L2 · ใส่รหัสนักศึกษา')),
+      appBar: AppBar(title: const Text('Lab L2 · 67103556')),
       // เปลี่ยนจาก Center('TODO: Steps 3–5'): ใส่ Padding 16 รอบเนื้อหาหลัก
       body: Padding(
         padding: const EdgeInsets.all(16),
