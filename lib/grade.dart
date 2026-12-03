@@ -12,7 +12,20 @@
 // 3. Last line: return 'F';
 // Then delete the `skip:` of the gradeFor group in test/grade_test.dart.
 String gradeFor(double score) {
-  return '?'; // placeholder
+  // เปลี่ยนจาก return '?' (placeholder): ดักคะแนนที่อยู่นอกช่วง 0–100 ก่อน เพื่อไม่ให้ประเมินเกรดผิดช่วง
+  if (score < 0 || score > 100) {
+    throw RangeError.range(score, 0, 100, 'score');
+  }
+  // เปลี่ยนใหม่: เรียงเงื่อนไขจากคะแนนสูง (A) ลงมาหาต่ำ (D) เพราะ if แรกที่จริงจะ return ทันที
+  if (score >= 80) return 'A';
+  if (score >= 75) return 'B+';
+  if (score >= 70) return 'B';
+  if (score >= 65) return 'C+';
+  if (score >= 60) return 'C';
+  if (score >= 55) return 'D+';
+  if (score >= 50) return 'D';
+  // เปลี่ยนใหม่: คะแนนที่ผ่านเงื่อนไขด้านบนมาแล้วแสดงว่าต่ำกว่า 50 จึงคืน 'F'
+  return 'F';
 }
 
 /// One student's result. The fields and the constructor are given.
@@ -27,15 +40,26 @@ class Student {
 
   // TODO(Step 2): return the nickname, or the name when nickname is null.
   // One expression with ?? (no if needed).
-  String get displayName => name; // placeholder
+  // เปลี่ยนจาก => name: ใช้ ?? เพื่อคืน nickname ก่อน แต่ถ้า nickname เป็น null จะ fallback ไปใช้ name แทน
+  String get displayName => nickname ?? name;
 
   // TODO(Step 2): return gradeFor(score).
-  String get grade => '?'; // placeholder
+  // เปลี่ยนจาก => '?': เรียก gradeFor(score) เพื่อแปลงคะแนนของนักเรียนเป็นเกรดตามเกณฑ์รายวิชา
+  String get grade => gradeFor(score);
 }
 
 // TODO(Step 2): return the mean score of [students]; 0 for an empty list.
 // Use a for-in loop to add up s.score, then divide by students.length.
 // Then delete the `skip:` of the Student group in test/grade_test.dart.
 double average(List<Student> students) {
-  return 0; // placeholder
+  // เปลี่ยนจาก return 0: ป้องกันการหารด้วยศูนย์ (NaN/Infinity) เมื่อ list ว่างเปล่า
+  if (students.isEmpty) return 0;
+  // เพิ่มตัวแปรสะสมผลรวมคะแนนแบบ double
+  var total = 0.0;
+  // เพิ่ม for-in loop: วนอ่านนักเรียนทีละคนแล้วบวกคะแนนสะสมเข้า total
+  for (final s in students) {
+    total += s.score;
+  }
+  // เปลี่ยนการคืนค่า: หารผลรวมด้วยจำนวนนักเรียนทั้งหมดเพื่อให้ได้ค่าเฉลี่ย
+  return total / students.length;
 }
